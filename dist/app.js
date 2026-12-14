@@ -1,4 +1,4 @@
-import {carPosition, duration, replay} from './simulation.js';
+import {baseline, carPosition, duration, simulate} from './simulation.js';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('canvas');
@@ -9,7 +9,8 @@ timeline.max = duration;
 const play = $('#play');
 let time = 0;
 let playing = false;
-let run = replay('baseline');
+const runs = {baseline};
+let run = baseline;
 let lastEvent = -1;
 const floorY = (floor) => 157 + floor * 115;
 const rect = (x, y, w, h, color) => {
@@ -170,10 +171,10 @@ function draw(now) {
   rect(423,y+4,55,67,gradient(423,y,478,y+75,[[0,'#e4aa82'],[.45,'#724031'],[1,'#352120']]));
   rect(426,y+8,49,4,'#fff0bb');
   rect(427,y+62,47,5,'#211316');
-  const waiting = time >= 14 && time < 14+run.wait;
-  if (waiting) figure(505,459,'#ebbc86');
-  if (time >= 14+run.wait && time < 53) figure(451,y+51,'#182934');
-  if (time < run.clear) {
+  const boarded = run.wait === null ? Infinity : 14+run.wait;
+  if (time >= 14 && time < boarded) figure(505,459,'#ebbc86');
+  if (time >= boarded && time < (run.arrives ?? Infinity)) figure(451,y+51,'#182934');
+  if (run.clear === null || time < run.clear) {
     rect(574,460,31,8,'#d3a469');
     rect(582,446,19,14,'#865e48');
   }
@@ -218,13 +219,18 @@ function setPlaying(value) {
   play.setAttribute('aria-label', value ? 'Pause replay' : 'Play replay');
 }
 function selectPolicy(policy) {
-  run = replay(policy);
+  run = runs[policy];
   for (const button of document.querySelectorAll('[data-policy]')) {
     button.setAttribute('aria-pressed', String(button.dataset.policy === policy));
   }
-  $('#policy-text').textContent = run.description;
-  $('#clear').textContent = run.clear + 's';
-  $('#wait').textContent = run.wait + 's';
+  $('#policy-text').textContent = policy === 'codex'
+    ? 'Recorded Codex run. Scrub to see each tool call.'
+    : 'Fixed dispatch schedule.';
+  for (const [index, name] of ['baseline', 'codex'].entries()) {
+    document.querySelectorAll('.score tr').forEach((row) => {
+      row.cells[index+1].classList.toggle('selected', policy === name);
+    });
+  }
   lastEvent = -1;
   update();
 }
@@ -242,6 +248,26 @@ play.addEventListener('click', () => {
 });
 paintBuilding();
 selectPolicy('baseline');
+function showScores(policy) {
+  for (const metric of ['clear','wait']) {
+    const seconds = runs[policy][metric];
+    $('#' + policy + '-' + metric).textContent = seconds === null ? '—' : seconds + 's';
+  }
+}
+showScores('baseline');
+fetch('./codex-run.json')
+  .then((response) => {
+    if (!response.ok) throw new Error('Replay unavailable');
+    return response.json();
+  })
+  .then((commands) => {
+    runs.codex = simulate(commands);
+    showScores('codex');
+    $('[data-policy="codex"]').disabled = false;
+  })
+  .catch(() => {
+    $('#policy-text').textContent = 'Codex replay unavailable. Reload to retry.';
+  });
 let previous;
 function frame(now) {
   if (playing && previous !== undefined) {

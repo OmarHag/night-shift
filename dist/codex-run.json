@@ -1,0 +1,18 @@
+[
+  {
+    "at": 14,
+    "action": "inspect"
+  },
+  {
+    "at": 15,
+    "action": "reset"
+  },
+  {
+    "at": 16,
+    "action": "move_cart"
+  },
+  {
+    "at": 17,
+    "action": "call_elevator"
+  }
+]

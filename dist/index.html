@@ -27,13 +27,17 @@
         <h1>Elevator outage</h1>
         <div class="switch" role="group" aria-label="Dispatch policy">
           <button aria-pressed="true" data-policy="baseline">Baseline</button>
-          <button aria-pressed="false" data-policy="priority">Priority</button>
+          <button aria-pressed="false" data-policy="codex" disabled>Codex</button>
         </div>
         <p id="policy-text"></p>
-        <div class="score">
-          <div><span>LOBBY CLEAR</span><strong id="clear"></strong></div>
-          <div><span>RESIDENT WAIT</span><strong id="wait"></strong></div>
-        </div>
+        <table class="score">
+          <caption class="sr-only">Final scores by dispatcher</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Codex</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Lobby clear</th><td id="baseline-clear"></td><td id="codex-clear">—</td></tr>
+            <tr><th scope="row">Resident wait</th><td id="baseline-wait"></td><td id="codex-wait">—</td></tr>
+          </tbody>
+        </table>
       </section>
       <section class="panel log">
         <h2>Dispatch log</h2>

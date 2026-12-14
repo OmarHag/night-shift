@@ -60,6 +60,7 @@ export function simulate(commands) {
   const elevator = [[0, 2], [8, 1]];
   if (Number.isFinite(boards)) elevator.push([pickupStarts, 1], [boards, 2], [arrives, 0]);
   if (resetAt !== null && resetAt <= duration) events.push([resetAt, 'Elevator reset complete.']);
+  if (clear !== null && clear <= duration) events.push([clear, 'Cart clears the lobby.']);
   if (boards <= duration) events.push([boards, 'Resident boards.']);
   if (arrives <= duration) events.push([arrives, 'Resident reaches the third floor.']);
   return {
