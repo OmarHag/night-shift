@@ -31,53 +31,126 @@ backdrop.width = 900;
 backdrop.height = 600;
 
 function paintBuilding() {
-  rect(0, 0, 900, 600, gradient(0, 0, 0, 600, [[0,'#121a2a'],[.65,'#334253'],[1,'#171f2a']]));
+  rect(0, 0, 900, 600, gradient(0, 0, 0, 560, [
+    [0, '#07090c'], [.64, '#252a2d'], [1, '#090b0e'],
+  ]));
+
+  // Rooftops and chimneys sit behind the foreground building.
   for (let i = 0; i < 23; i++) {
-    const x = i * 42;
-    const y = 170 + noise(i+1) * 215;
-    rect(x, y, 38 + noise(i+2) * 29, 500-y, i % 2 ? '#202c3a' : '#283748');
-    for (let j = 0; j < 14; j++) {
-      if (noise(i*30+j) > .65) rect(x+8+j%3*9,y+15+Math.floor(j/3)*15,3,5,'#727266');
+    const x = i * 43 - 20;
+    const y = 124 + noise(i+1) * 245;
+    rect(x, y, 40 + noise(i+2) * 29, 500-y, i % 2 ? '#0e1216' : '#171b1d');
+    rect(x+9, y-18, 10, 18, '#0f1316');
+    for (let j = 0; j < 30; j++) {
+      if (noise(i*31+j) > .82) {
+        rect(x+8+j%3*12,y+15+Math.floor(j/3)*17,3,6,'#63513b');
+      }
     }
   }
-  rect(0, 488, 900,112, '#141e28');
-  for (let i = 0; i < 180; i++) {
+  rect(0, 490, 900, 110, gradient(0,490,0,600,[[0,'#232122'],[1,'#080a0d']]));
+  for (let i = 0; i < 280; i++) {
     const x = noise(i+123)*900;
-    const y = 492+noise(i+483)*108;
-    rect(x,y,noise(i+84)*45,1, i%4 ? '#283543' : '#645043');
+    const y = 502+noise(i+483)*94;
+    const underLight = Math.abs(x-450) < 112 || Math.abs(x-765) < 65;
+    rect(x,y,noise(i+84)*46,1,underLight && i%3 === 0 ? '#a25c3f55' : '#8e9a9b22');
   }
-  rect(146, 110, 608, 396, '#111720');
-  rect(158, 119, 584, 372, '#303847');
-  rect(143, 105, 614, 12, '#697482');
-  rect(138, 117, 624, 9, '#141923');
-  rect(195, 77, 100, 27, '#222c3b');
-  rect(187, 73, 117, 7, '#4c596b');
+  rect(0, 517, 900, 2, '#53504a');
+  rect(0, 519, 900, 5, '#110f10');
+
+  rect(144, 111, 612, 391, '#0b0b0e');
+  rect(158, 120, 584, 372, gradient(155,120,741,481,[[0,'#342421'],[.57,'#21191a'],[1,'#372825']]));
+  for (let row = 0; row < 33; row++) {
+    for (let column = 0; column < 21; column++) {
+      const x = 159 + column*28 + (row%2 ? 13 : 0);
+      if (x+25 < 742) rect(x,124+row*11,25,8,noise(row*21+column) > .55 ? '#a77a641c' : '#090a0d45');
+    }
+  }
+  rect(144, 108, 612, 10, '#655247');
+  rect(138, 118, 624, 10, '#131012');
+  rect(152, 127, 596, 4, '#473630');
+  rect(195, 83, 77, 25, '#20191a');
+  rect(189, 78, 90, 7, '#3f302a');
+  rect(638, 73, 23, 35, '#1a1618');
+  rect(633, 70, 34, 5, '#342729');
+
   for (let floor = 0; floor < 3; floor++) {
     const y = floorY(floor);
-    rect(173,y-17,554,103,gradient(0,y-17,0,y+86,[[0,'#252d3b'],[1,'#403b40']]));
     for (const x of [195,306,511,622]) {
-      const lit = (floor + x) % 4 !== 0;
-      const glow = ctx.createRadialGradient(x+40,y+35,6,x+40,y+35,73);
-      glow.addColorStop(0,lit ? '#eca55380' : '#7293b344');
-      glow.addColorStop(1,'#0000');
-      rect(x-30,y-35,140,140,glow);
-      rect(x-4,y-4,91,74,'#151a24');
-      rect(x,y,83,65,gradient(x,y,x+83,y+65,lit ? [[0,'#fcd996'],[1,'#ab633b']] : [[0,'#4e6b7d'],[1,'#253342']]));
-      rect(x+5,y+6,14,55,lit ? '#713d446f' : '#1a2b3bbb');
-      rect(x+55,y+43,22,18,lit ? '#673f3b' : '#263648');
-      rect(x+40,y,3,65,'#332a30');
-      rect(x,y+40,83,2,'#332a3090');
-      rect(x-8,y+65,99,5,'#737488');
+      const lit = (floor+x)%4 !== 0;
+      const halo = ctx.createRadialGradient(x+41,y+26,9,x+41,y+26,83);
+      halo.addColorStop(0,lit ? '#dc77365c' : '#71848b1d');
+      halo.addColorStop(1,'#0000');
+      rect(x-43,y-58,170,168,halo);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x-6,y+66);
+      ctx.lineTo(x-6,y+12);
+      ctx.quadraticCurveTo(x-6,y-13,x+41,y-13);
+      ctx.quadraticCurveTo(x+89,y-13,x+89,y+12);
+      ctx.lineTo(x+89,y+66);
+      ctx.closePath();
+      ctx.clip();
+      rect(x-6,y-13,95,80,'#110b0b');
+      rect(x,y-7,83,71,gradient(x,y-7,x+75,y+65,lit
+        ? [[0,'#fff0ac'],[.5,'#d58d4e'],[1,'#743226']]
+        : [[0,'#334046'],[1,'#17181d']]));
+      for (let fold=0; fold<5; fold++) {
+        rect(x+fold*4,y-6,2,67,lit ? '#562d2a7c' : '#12161b95');
+      }
+      rect(x+53,y+45,22,19,lit ? '#572c29' : '#1a1f25');
+      rect(x+40,y-8,4,75,'#2b1b1c');
+      rect(x,y+35,83,3,'#372322');
+      ctx.restore();
+      rect(x-9,y+65,101,4,'#6b4f42');
+      rect(x-6,y+69,95,5,'#100b0c');
     }
-    rect(155,y+86,588,8,'#141a24');
-    rect(155,y+86,588,2,'#656879');
+    rect(153,y+86,594,6,'#100d0f');
+    rect(156,y+86,588,2,'#745c4b');
   }
-  rect(407,132,86,359,'#171e2a');
-  rect(413,133,3,357,'#566679');
-  rect(484,133,3,357,'#566679');
-  rect(138,488,624,13,'#494b54');
-  rect(121,501,658,7,'#232b36');
-  rect(0,531,900,3,'#41505d');
+
+  // Fire escape to the right, and a lit service shaft down the center.
+  for (let floor=0; floor<3; floor++) {
+    const y = floorY(floor);
+    rect(614,y+73,129,5,'#110f11');
+    rect(616,y+50,125,3,'#171316');
+    for(let bar=0; bar<10; bar++) rect(618+bar*13,y+50,2,24,'#1c1517');
+    if(floor<2) {
+      ctx.beginPath();
+      ctx.moveTo(729,y+75);
+      ctx.lineTo(695,y+164);
+      ctx.moveTo(738,y+75);
+      ctx.lineTo(704,y+164);
+      ctx.strokeStyle='#1b1416';
+      ctx.lineWidth=3;
+      ctx.stroke();
+      for(let step=0; step<9; step++) rect(729-step*4,y+80+step*9,9,2,'#1b1416');
+    }
+  }
+  rect(407,132,86,360,'#100e11');
+  rect(408,133,5,358,'#634a3d');
+  rect(487,133,5,358,'#593e32');
+  for (let brace=0; brace<13; brace++) rect(416,138+brace*27,68,1,'#433135');
+  rect(138,488,624,11,'#342625');
+  rect(123,499,654,6,'#151014');
+
+  const lamp = ctx.createRadialGradient(770,365,3,770,365,145);
+  lamp.addColorStop(0,'#ffba605e');
+  lamp.addColorStop(.35,'#d27b331f');
+  lamp.addColorStop(1,'#f77b2200');
+  rect(625,220,290,290,lamp);
+  rect(790,366,4,144,'#08090c');
+  rect(766,363,28,4,'#08090c');
+  rect(763,362,13,3,'#ffcf8a');
+  rect(764,365,11,2,'#d9965c');
+
+  const shade = ctx.createRadialGradient(450,295,158,450,295,530);
+  shade.addColorStop(0,'#0000');
+  shade.addColorStop(1,'#050408b8');
+  rect(0,0,900,600,shade);
+
+  for (let i=0; i<6600; i++) {
+    rect(noise(i+1000)*900,noise(i+7000)*600,1,1,i%3 ? '#efdcca13' : '#04030448');
+  }
   backdrop.getContext('2d').drawImage(canvas,0,0);
 }
 function figure(x, y, color) {
@@ -92,11 +165,11 @@ function figure(x, y, color) {
 function draw(now) {
   ctx.drawImage(backdrop,0,0);
   const y = floorY(carPosition(run.elevator,time));
-  rect(448,133,2,y-133,'#738093');
+  rect(448,133,2,y-133,'#786255');
   rect(419,y,63,76,'#080c13');
-  rect(423,y+4,55,67,gradient(423,y,478,y+75,[[0,'#a0c5ca'],[.45,'#345966'],[1,'#25333c']]));
-  rect(426,y+8,49,4,'#c4fcf6');
-  rect(427,y+62,47,5,'#151c27');
+  rect(423,y+4,55,67,gradient(423,y,478,y+75,[[0,'#e4aa82'],[.45,'#724031'],[1,'#352120']]));
+  rect(426,y+8,49,4,'#fff0bb');
+  rect(427,y+62,47,5,'#211316');
   const waiting = time >= 14 && time < 14+run.wait;
   if (waiting) figure(505,459,'#ebbc86');
   if (time >= 14+run.wait && time < 53) figure(451,y+51,'#182934');
@@ -106,14 +179,15 @@ function draw(now) {
   }
   if (!reducedMotion.matches) {
     ctx.beginPath();
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < 268; i++) {
       const offset = now*(.16 + noise(i)*.24);
       const raindropX = (noise(i+492)*980 - offset*.27 % 980 + 980)%980;
       const raindropY = (noise(i+642)*640 + offset)%640;
       ctx.moveTo(raindropX,raindropY);
-      ctx.lineTo(raindropX-4,raindropY+14);
+      ctx.lineTo(raindropX-7,raindropY+14+noise(i+12)*12);
     }
-    ctx.strokeStyle='#b6d8ed3d';
+    ctx.strokeStyle='#d0d5d151';
+    ctx.lineWidth = .85;
     ctx.stroke();
   }
 }
