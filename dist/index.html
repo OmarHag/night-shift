@@ -1,8 +1,45 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111010"><title>Night Shift — Incident Replay</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
-<body><header><a href="./" class="brand">NIGHT SHIFT</a><span class="header-note">INCIDENT REPLAY</span></header>
-<main><div class="intro"><div><p class="eyebrow">BUILDING 07</p><h1>Elevator outage</h1><p class="lede">A late delivery stalls when the elevator breaks. Compare two dispatch policies.</p></div></div>
-<div class="grid"><section class="viewer" aria-label="Building replay"><div class="scene"><canvas width="900" height="600" aria-label="Animated rainy apartment building with three floors and a central elevator"></canvas><div class="scene-top"><span>EXTERIOR CAM</span><time id="clock">02:10</time></div><div class="scene-bottom"><span>RAIN / 48°F</span><span>CAM 07</span></div></div>
-<div class="controls"><button id="play" aria-label="Play replay">▶</button><label class="sr-only" for="timeline">Replay timeline</label><input id="timeline" type="range" min="0" max="100" step=".1" value="0"><output id="progress">00 / 60s</output></div></section>
-<aside><div class="panel"><h2>Dispatch policy</h2><div class="switch"><button aria-pressed="true" data-policy="baseline">Baseline</button><button aria-pressed="false" data-policy="priority">Priority</button></div><p id="policy-text"></p><div class="score"><div><span>LOBBY CLEAR</span><strong id="clear"></strong></div><div><span>RESIDENT WAIT</span><strong id="wait"></strong></div></div></div><div class="panel log"><h2>Dispatch log</h2><ol id="events"></ol></div></aside></div>
-</main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111010">
+  <title>Night Shift — Elevator outage</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="grid">
+    <section class="viewer" aria-label="Elevator outage replay">
+      <div class="scene">
+        <canvas width="900" height="600" aria-label="Building 07, exterior camera"></canvas>
+        <div class="camera-stamp"><span>CAM 07</span><time id="clock">02:10:00</time></div>
+      </div>
+      <div class="controls">
+        <button id="play" aria-label="Play replay">▶</button>
+        <label class="sr-only" for="timeline">Replay timeline</label>
+        <input id="timeline" type="range" min="0" max="60" step=".1" value="0">
+        <output id="progress">00 / 60s</output>
+      </div>
+    </section>
+    <aside aria-label="Dispatch">
+      <section class="panel">
+        <h1>Elevator outage</h1>
+        <div class="switch" role="group" aria-label="Dispatch policy">
+          <button aria-pressed="true" data-policy="baseline">Baseline</button>
+          <button aria-pressed="false" data-policy="priority">Priority</button>
+        </div>
+        <p id="policy-text"></p>
+        <div class="score">
+          <div><span>LOBBY CLEAR</span><strong id="clear"></strong></div>
+          <div><span>RESIDENT WAIT</span><strong id="wait"></strong></div>
+        </div>
+      </section>
+      <section class="panel log">
+        <h2>Dispatch log</h2>
+        <ol id="events"></ol>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>
