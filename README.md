@@ -9,6 +9,8 @@ Switch between a fixed baseline and a recorded Codex run at any point on the tim
 | Lobby clears | 53 s | 22 s |
 | Resident wait | 28 s | 16 s |
 
+Choose **Extended reset** to replay a 25-second maintenance reset. The baseline fails to board the resident within the minute. The recorded Codex dispatch boards the resident after 35 seconds and reaches the third floor just at the replay cutoff.
+
 ## Run locally
 
 From the repository root, run:
@@ -29,3 +31,5 @@ node scripts/dispatch.mjs /tmp/night-shift-example.json 15 reset
 ```
 
 The published trace lives in `dist/codex-run.json`. The simulator in `dist/simulation.js` calculates timing and scores for both policies. The current site plays that recorded trace on demand.
+
+Use `slow_reset` as the optional fourth CLI argument when recording an extended reset trace. Run the scoring tests with `node --test scripts/scoring.test.mjs`.

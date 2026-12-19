@@ -58,3 +58,15 @@ button:disabled { cursor: default; opacity: .6; }
   aside { border-top: 0; }
   .scene canvas { aspect-ratio: 4/3; object-fit: cover; }
 }
+
+#incident {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  background: #1e1a18;
+  color: var(--paper);
+  font: inherit;
+}
+#incident:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

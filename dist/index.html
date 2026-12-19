@@ -24,7 +24,12 @@
     </section>
     <aside aria-label="Dispatch">
       <section class="panel">
-        <h1>Elevator outage</h1>
+        <h1>Elevator incidents</h1>
+        <label class="sr-only" for="incident">Choose incident</label>
+        <select id="incident">
+          <option value="outage">Elevator outage</option>
+          <option value="slow_reset">Extended reset</option>
+        </select>
         <div class="switch" role="group" aria-label="Dispatch policy">
           <button aria-pressed="true" data-policy="baseline">Baseline</button>
           <button aria-pressed="false" data-policy="codex" disabled>Codex</button>

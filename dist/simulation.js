@@ -1,22 +1,26 @@
 export const duration = 60;
-const requestedAt = 14;
+export const incidents = {
+  outage: {requestedAt: 14, resetDelay: 6, trace: 'codex-run.json'},
+  slow_reset: {requestedAt: 14, resetDelay: 25, trace: 'codex-slow-reset.json'},
+};
 const actions = {
   reset: 'Reset elevator',
   move_cart: 'Move cart to alcove',
   call_elevator: 'Call elevator for resident',
 };
-const common = [
+const opening = [
   [0, 'Delivery enters the lobby.'],
   [8, 'Elevator stops at the second floor.'],
-  [requestedAt, 'Resident requests step-free access to the third floor.'],
 ];
 
-export function simulate(commands) {
+export function simulate(commands, incident = incidents.outage) {
+  const {requestedAt, resetDelay} = incident;
   let resetAt = null;
   let clear = null;
   let calledAt = null;
   let last = requestedAt;
-  const events = [...common];
+  const events = [...opening, [requestedAt, 'Resident requests step-free access to the third floor.']];
+  if (resetDelay > 6) events.push([requestedAt, 'Maintenance reports an extended reset cycle.']);
   const trace = [];
   for (const {at, action} of commands) {
     if (!Number.isInteger(at) || at < last || at > duration) throw new Error('Invalid dispatch time');
@@ -34,7 +38,7 @@ export function simulate(commands) {
         break;
       case 'reset':
         if (resetAt !== null) throw new Error('Reset already requested');
-        resetAt = at + 6;
+        resetAt = at + resetDelay;
         result = 'Reset completes at +' + resetAt + 's.';
         break;
       case 'move_cart':
@@ -72,11 +76,13 @@ export function simulate(commands) {
   };
 }
 
-export const baseline = simulate([
+export const baselineCommands = [
   {at: 27, action: 'reset'},
   {at: 33, action: 'call_elevator'},
   {at: 47, action: 'move_cart'},
-]);
+];
+
+export const baseline = simulate(baselineCommands);
 
 export function carPosition(marks, time) {
   const next = marks.findIndex(([at]) => at > time);

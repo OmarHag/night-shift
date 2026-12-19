@@ -1,4 +1,4 @@
-import {baseline, carPosition, duration, simulate} from './simulation.js';
+import {baseline, baselineCommands, carPosition, duration, incidents, simulate} from './simulation.js';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('canvas');
@@ -11,6 +11,8 @@ let time = 0;
 let playing = false;
 const runs = {baseline};
 let run = baseline;
+let incident = incidents.outage;
+let replayRequest;
 let lastEvent = -1;
 const floorY = (floor) => 157 + floor * 115;
 const rect = (x, y, w, h, color) => {
@@ -171,8 +173,8 @@ function draw(now) {
   rect(423,y+4,55,67,gradient(423,y,478,y+75,[[0,'#e4aa82'],[.45,'#724031'],[1,'#352120']]));
   rect(426,y+8,49,4,'#fff0bb');
   rect(427,y+62,47,5,'#211316');
-  const boarded = run.wait === null ? Infinity : 14+run.wait;
-  if (time >= 14 && time < boarded) figure(505,459,'#ebbc86');
+  const boarded = run.wait === null ? Infinity : incident.requestedAt + run.wait;
+  if (time >= incident.requestedAt && time < boarded) figure(505,459,'#ebbc86');
   if (time >= boarded && time < (run.arrives ?? Infinity)) figure(451,y+51,'#182934');
   if (run.clear === null || time < run.clear) {
     rect(574,460,31,8,'#d3a469');
@@ -247,27 +249,40 @@ play.addEventListener('click', () => {
   update();
 });
 paintBuilding();
-selectPolicy('baseline');
 function showScores(policy) {
   for (const metric of ['clear','wait']) {
-    const seconds = runs[policy][metric];
-    $('#' + policy + '-' + metric).textContent = seconds === null ? '—' : seconds + 's';
+    const seconds = runs[policy]?.[metric];
+    $('#' + policy + '-' + metric).textContent = seconds === undefined ? '—' : seconds === null ? 'Incomplete' : seconds + 's';
   }
 }
-showScores('baseline');
-fetch('./codex-run.json')
-  .then((response) => {
+async function selectIncident(name) {
+  replayRequest?.abort();
+  const request = new AbortController();
+  replayRequest = request;
+  incident = incidents[name];
+  setPlaying(false);
+  time = 0;
+  runs.baseline = simulate(baselineCommands, incident);
+  delete runs.codex;
+  const codex = $('[data-policy="codex"]');
+  codex.disabled = true;
+  showScores('baseline');
+  showScores('codex');
+  selectPolicy('baseline');
+  try {
+    const response = await fetch(incident.trace, {signal: request.signal});
     if (!response.ok) throw new Error('Replay unavailable');
-    return response.json();
-  })
-  .then((commands) => {
-    runs.codex = simulate(commands);
+    const commands = await response.json();
+    if (request.signal.aborted) return;
+    runs.codex = simulate(commands, incident);
     showScores('codex');
-    $('[data-policy="codex"]').disabled = false;
-  })
-  .catch(() => {
-    $('#policy-text').textContent = 'Codex replay unavailable. Reload to retry.';
-  });
+    codex.disabled = false;
+  } catch {
+    if (!request.signal.aborted) $('#policy-text').textContent = 'Codex replay unavailable. Reload to retry.';
+  }
+}
+$('#incident').addEventListener('change', (event) => selectIncident(event.target.value));
+selectIncident($('#incident').value);
 let previous;
 function frame(now) {
   if (playing && previous !== undefined) {
