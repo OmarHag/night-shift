@@ -1,4 +1,4 @@
-import {baseline, baselineCommands, carPosition, duration, incidents, simulate} from './simulation.js';
+import {baseline, baselineCommands, carPosition, compareScore, duration, incidents, simulate} from './simulation.js';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('canvas');
@@ -253,6 +253,7 @@ function showScores(policy) {
   for (const metric of ['clear','wait']) {
     const seconds = runs[policy]?.[metric];
     $('#' + policy + '-' + metric).textContent = seconds === undefined ? '—' : seconds === null ? 'Incomplete' : seconds + 's';
+    $('#difference-' + metric).textContent = compareScore(runs.baseline[metric], runs.codex?.[metric]);
   }
 }
 async function selectIncident(name) {

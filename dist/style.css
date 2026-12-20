@@ -70,3 +70,5 @@ button:disabled { cursor: default; opacity: .6; }
   font: inherit;
 }
 #incident:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.score td:last-child { color: var(--muted); font-family: inherit; }

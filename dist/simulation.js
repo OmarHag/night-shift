@@ -92,3 +92,13 @@ export function carPosition(marks, time) {
   const fraction = (time - start) / (stop - start);
   return from + (to - from) * fraction ** 2 * (3 - 2 * fraction);
 }
+
+
+export function compareScore(baselineSeconds, codexSeconds) {
+  if (baselineSeconds === undefined || codexSeconds === undefined) return '—';
+  if (baselineSeconds === codexSeconds) return baselineSeconds === null ? 'Both incomplete' : 'Tie';
+  if (baselineSeconds === null) return 'Codex only';
+  if (codexSeconds === null) return 'Baseline only';
+  const delta = codexSeconds - baselineSeconds;
+  return delta < 0 ? Math.abs(delta) + 's faster' : delta + 's slower';
+}

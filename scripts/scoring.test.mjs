@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {baselineCommands, carPosition, incidents, simulate} from '../dist/simulation.js';
+import {baselineCommands, carPosition, compareScore, incidents, simulate} from '../dist/simulation.js';
 
 const cases = [
   ['outage', {baseline: [53, 28, 53], codex: [22, 16, 41]}],
@@ -20,3 +20,14 @@ for (const [name, scores] of cases) {
     }
   });
 }
+
+
+test('score comparison handles faster, slower, tied, and incomplete runs', () => {
+  assert.equal(compareScore(53, 22), '31s faster');
+  assert.equal(compareScore(20, 22), '2s slower');
+  assert.equal(compareScore(20, 20), 'Tie');
+  assert.equal(compareScore(null, 35), 'Codex only');
+  assert.equal(compareScore(20, null), 'Baseline only');
+  assert.equal(compareScore(null, null), 'Both incomplete');
+  assert.equal(compareScore(null, undefined), '—');
+});
