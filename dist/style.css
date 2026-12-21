@@ -49,7 +49,13 @@ button:disabled { cursor: default; opacity: .6; }
 .score td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .score .selected { color: var(--accent); font-weight: 700; }
 .log ol { padding: 0; margin: 0; list-style: none; }
-.log li { display: grid; grid-template-columns: 46px 1fr; align-items: baseline; gap: 7px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.log li { border-top: 1px solid var(--border); }
+.log button {
+  display: grid; grid-template-columns: 46px 1fr; align-items: baseline;
+  gap: 7px; width: 100%; padding: 8px 0; border: 0; background: transparent;
+  text-align: left; font-size: 14px;
+}
+.log button:hover { background: #302622; }
 .log time { color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 790px) {

@@ -2,7 +2,7 @@
 
 Night Shift is a browser replay for evaluating dispatch decisions in a simulated apartment building. The first incident starts with a stalled elevator, a delivery cart blocking the lobby, and a resident who needs step-free access.
 
-Switch between a fixed baseline and a recorded Codex run at any point on the timeline. Both use the same simulator. The dispatch log records when each tool was called, what it returned, and when the resulting events occurred.
+Switch between a fixed baseline and a recorded Codex run at any point on the timeline. Both use the same simulator. Select any visible dispatch log entry to pause and jump to its timestamp. The dispatch log records when each tool was called, what it returned, and when the resulting events occurred.
 
 | Elevator outage | Baseline | Recorded Codex run |
 | --- | ---: | ---: |

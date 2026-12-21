@@ -205,16 +205,35 @@ function update() {
   const index = run.events.findLastIndex(([at]) => at <= time);
   if (lastEvent === index) return;
   lastEvent = index;
-  $('#events').replaceChildren(...run.events.slice(0,index+1).reverse().map(([at, message]) => {
+  for (const entry of $('#events').children) {
+    entry.hidden = Number(entry.dataset.at) > time;
+  }
+}
+
+function renderDispatchLog() {
+  const entries = [...run.events].reverse().map(([at, message]) => {
     const entry = document.createElement('li');
+    entry.dataset.at = at;
+    const jump = document.createElement('button');
+    jump.type = 'button';
     const stamp = document.createElement('time');
     stamp.textContent = '+' + String(at).padStart(2,'0') + 's';
     const text = document.createElement('span');
     text.textContent = message;
-    entry.append(stamp,text);
+    jump.setAttribute('aria-label', 'Jump to ' + at + ' seconds. ' + message);
+    jump.append(stamp, text);
+    jump.addEventListener('click', () => {
+      setPlaying(false);
+      time = at;
+      update();
+      timeline.focus();
+    });
+    entry.append(jump);
     return entry;
-  }));
+  });
+  $('#events').replaceChildren(...entries);
 }
+
 function setPlaying(value) {
   playing = value;
   play.textContent = value ? 'Ⅱ' : '▶';
@@ -233,6 +252,7 @@ function selectPolicy(policy) {
       row.cells[index+1].classList.toggle('selected', policy === name);
     });
   }
+  renderDispatchLog();
   lastEvent = -1;
   update();
 }
