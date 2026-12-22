@@ -8,8 +8,11 @@ Switch between a fixed baseline and a recorded Codex run at any point on the tim
 | --- | ---: | ---: |
 | Lobby clears | 53 s | 22 s |
 | Resident wait | 28 s | 16 s |
+| Arrival time | 53 s | 41 s |
 
 Choose **Extended reset** to replay a 25-second maintenance reset. The baseline fails to board the resident within the minute. The recorded Codex dispatch boards the resident after 35 seconds and reaches the third floor just at the replay cutoff.
+
+Arrival time measures elapsed time from the start of the replay to reaching the resident’s destination. A resident can board and still have an incomplete arrival if the minute ends mid-trip.
 
 ## Run locally
 

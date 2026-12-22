@@ -270,7 +270,7 @@ play.addEventListener('click', () => {
 });
 paintBuilding();
 function showScores(policy) {
-  for (const metric of ['clear','wait']) {
+  for (const metric of ['clear', 'wait', 'arrives']) {
     const seconds = runs[policy]?.[metric];
     $('#' + policy + '-' + metric).textContent = seconds === undefined ? '—' : seconds === null ? 'Incomplete' : seconds + 's';
     $('#difference-' + metric).textContent = compareScore(runs.baseline[metric], runs.codex?.[metric]);

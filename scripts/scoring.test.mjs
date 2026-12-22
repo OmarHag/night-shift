@@ -31,3 +31,15 @@ test('score comparison handles faster, slower, tied, and incomplete runs', () =>
   assert.equal(compareScore(null, null), 'Both incomplete');
   assert.equal(compareScore(null, undefined), '—');
 });
+
+test('boarding before the cutoff does not count as completing the trip', () => {
+  const run = simulate([
+    {at: 16, action: 'reset'},
+    {at: 17, action: 'call_elevator'},
+  ], incidents.slow_reset);
+  assert.equal(run.wait, 36);
+  assert.equal(run.arrives, null);
+  assert.ok(run.events.some(([at, event]) => at === 50 && event === 'Resident boards.'));
+  assert.ok(run.events.every(([, event]) => event !== 'Resident reaches the third floor.'));
+  assert.equal(compareScore(run.arrives, 60), 'Codex only');
+});
