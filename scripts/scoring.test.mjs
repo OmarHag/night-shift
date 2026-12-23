@@ -43,3 +43,22 @@ test('boarding before the cutoff does not count as completing the trip', () => {
   assert.ok(run.events.every(([, event]) => event !== 'Resident reaches the third floor.'));
   assert.equal(compareScore(run.arrives, 60), 'Codex only');
 });
+
+test('replay ends with a specific explanation for unfinished work', () => {
+  const call = {at: 17, action: 'call_elevator'};
+  const reset = (at) => ({at, action: 'reset'});
+  const cases = [
+    [[], 'Dispatch did not call the elevator for the resident.'],
+    [[call], 'Dispatch did not request an elevator reset.'],
+    [[call, reset(40)], 'The elevator is still resetting.'],
+    [[call, reset(27)], 'The elevator has not reached the lobby.'],
+    [[reset(16), call], 'Resident is still in transit.'],
+  ];
+  for (const [commands, reason] of cases) {
+    const run = simulate(commands, incidents.slow_reset);
+    assert.deepEqual(run.events.filter(([at]) => at === 60), [
+      [60, reason],
+      [60, 'Delivery cart still blocks the lobby.'],
+    ]);
+  }
+});

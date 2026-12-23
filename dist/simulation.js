@@ -67,6 +67,17 @@ export function simulate(commands, incident = incidents.outage) {
   if (clear !== null && clear <= duration) events.push([clear, 'Cart clears the lobby.']);
   if (boards <= duration) events.push([boards, 'Resident boards.']);
   if (arrives <= duration) events.push([arrives, 'Resident reaches the third floor.']);
+  else {
+    let reason = 'Resident is still in transit.';
+    if (calledAt === null) reason = 'Dispatch did not call the elevator for the resident.';
+    else if (resetAt === null) reason = 'Dispatch did not request an elevator reset.';
+    else if (resetAt > duration) reason = 'The elevator is still resetting.';
+    else if (boards > duration) reason = 'The elevator has not reached the lobby.';
+    events.push([duration, reason]);
+  }
+  if (clear === null || clear > duration) {
+    events.push([duration, 'Delivery cart still blocks the lobby.']);
+  }
   return {
     events: events.sort(([a], [b]) => a-b).filter(([at]) => at <= duration),
     elevator, trace,
