@@ -18,6 +18,9 @@ export function simulate(commands, incident = incidents.outage) {
   let resetAt = null;
   let clear = null;
   let calledAt = null;
+  let pickupStarts = Infinity;
+  let boards = Infinity;
+  let arrives = Infinity;
   let last = requestedAt;
   const events = [...opening, [requestedAt, 'Resident requests step-free access to the third floor.']];
   if (resetDelay > 6) events.push([requestedAt, 'Maintenance reports an extended reset cycle.']);
@@ -28,13 +31,13 @@ export function simulate(commands, incident = incidents.outage) {
     const state = {
       cart: clear === null || clear > at ? 'blocking lobby' : 'in alcove',
       elevator: resetAt === null ? 'stalled' : resetAt > at ? 'resetting' : 'operational',
-      callQueued: calledAt !== null,
-      resident: 'lobby to third floor',
+      callQueued: calledAt !== null && at < boards,
+      resident: at < boards ? 'waiting in lobby' : at < arrives ? 'in elevator' : 'on third floor',
     };
     let result;
     switch (action) {
       case 'inspect':
-        result = 'Cart: ' + state.cart + '. Elevator: ' + state.elevator + '.';
+        result = 'Cart: ' + state.cart + '. Elevator: ' + state.elevator + '. Resident: ' + state.resident + '.';
         break;
       case 'reset':
         if (resetAt !== null) throw new Error('Reset already requested');
@@ -54,13 +57,15 @@ export function simulate(commands, incident = incidents.outage) {
       default:
         throw new Error('Unknown dispatch action');
     }
+    if (resetAt !== null && calledAt !== null && !Number.isFinite(pickupStarts)) {
+      pickupStarts = Math.max(resetAt, calledAt);
+      boards = pickupStarts + 9;
+      arrives = boards + 11;
+    }
     const label = actions[action] ?? 'Inspect building';
     trace.push({at, action, result, state});
     events.push([at, label + '. ' + result]);
   }
-  const pickupStarts = resetAt === null || calledAt === null ? Infinity : Math.max(resetAt, calledAt);
-  const boards = pickupStarts + 9;
-  const arrives = boards + 11;
   const elevator = [[0, 2], [8, 1]];
   if (Number.isFinite(boards)) elevator.push([pickupStarts, 1], [boards, 2], [arrives, 0]);
   if (resetAt !== null && resetAt <= duration) events.push([resetAt, 'Elevator reset complete.']);

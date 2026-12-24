@@ -62,3 +62,21 @@ test('replay ends with a specific explanation for unfinished work', () => {
     ]);
   }
 });
+
+test('inspections follow the resident at boarding and arrival in either dispatch order', () => {
+  for (const [first, second] of [['reset', 'call_elevator'], ['call_elevator', 'reset']]) {
+    const run = simulate([
+      {at: 14, action: first},
+      {at: 14, action: second},
+      ...[28, 29, 39, 40].map(at => ({at, action: 'inspect'})),
+    ]);
+    const checks = run.trace.slice(2);
+    assert.deepEqual(checks.map(({state}) => [state.resident, state.callQueued]), [
+      ['waiting in lobby', true],
+      ['in elevator', false],
+      ['in elevator', false],
+      ['on third floor', false],
+    ]);
+    assert.match(checks.at(-1).result, /Resident: on third floor/);
+  }
+});
