@@ -25,6 +25,7 @@ export function simulate(commands, incident = incidents.outage) {
   const events = [...opening, [requestedAt, 'Resident requests step-free access to the third floor.']];
   if (resetDelay > 6) events.push([requestedAt, 'Maintenance reports an extended reset cycle.']);
   const trace = [];
+  const dispatchEvents = [];
   for (const {at, action} of commands) {
     if (!Number.isInteger(at) || at < last || at > duration) throw new Error('Invalid dispatch time');
     last = at;
@@ -64,7 +65,7 @@ export function simulate(commands, incident = incidents.outage) {
     }
     const label = actions[action] ?? 'Inspect building';
     trace.push({at, action, result, state});
-    events.push([at, label + '. ' + result]);
+    dispatchEvents.push([at, label + '. ' + result]);
   }
   const elevator = [[0, 2], [8, 1]];
   if (Number.isFinite(boards)) elevator.push([pickupStarts, 1], [boards, 2], [arrives, 0]);
@@ -72,7 +73,9 @@ export function simulate(commands, incident = incidents.outage) {
   if (clear !== null && clear <= duration) events.push([clear, 'Cart clears the lobby.']);
   if (boards <= duration) events.push([boards, 'Resident boards.']);
   if (arrives <= duration) events.push([arrives, 'Resident reaches the third floor.']);
-  else {
+  // Stable sorting puts completed work before commands observing it at the same second.
+  events.push(...dispatchEvents);
+  if (arrives > duration) {
     let reason = 'Resident is still in transit.';
     if (calledAt === null) reason = 'Dispatch did not call the elevator for the resident.';
     else if (resetAt === null) reason = 'Dispatch did not request an elevator reset.';

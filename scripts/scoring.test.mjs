@@ -80,3 +80,23 @@ test('inspections follow the resident at boarding and arrival in either dispatch
     assert.match(checks.at(-1).result, /Resident: on third floor/);
   }
 });
+
+test('same-second inspections follow completions and preserve dispatch order', () => {
+  const run = simulate([
+    {at: 14, action: 'reset'},
+    {at: 14, action: 'move_cart'},
+    {at: 20, action: 'inspect'},
+    {at: 20, action: 'call_elevator'},
+    {at: 29, action: 'inspect'},
+    {at: 40, action: 'inspect'},
+  ]);
+  const messagesAt = (second) => run.events.filter(([at]) => at === second).map(([, text]) => text);
+  assert.deepEqual(messagesAt(20), [
+    'Elevator reset complete.',
+    'Cart clears the lobby.',
+    'Inspect building. Cart: in alcove. Elevator: operational. Resident: waiting in lobby.',
+    'Call elevator for resident. Call queued. Elevator moves after reset.',
+  ]);
+  assert.equal(messagesAt(29)[0], 'Resident boards.');
+  assert.equal(messagesAt(40)[0], 'Resident reaches the third floor.');
+});
