@@ -95,8 +95,17 @@ test('same-second inspections follow completions and preserve dispatch order', (
     'Elevator reset complete.',
     'Cart clears the lobby.',
     'Inspect building. Cart: in alcove. Elevator: operational. Resident: waiting in lobby.',
-    'Call elevator for resident. Call queued. Elevator moves after reset.',
+    'Call elevator for resident. Elevator heads to the lobby now.',
   ]);
   assert.equal(messagesAt(29)[0], 'Resident boards.');
   assert.equal(messagesAt(40)[0], 'Resident reaches the third floor.');
+});
+
+test('dispatch reports whether a pickup starts immediately or waits for the reset', () => {
+  for (const at of [19, 20, 24]) {
+    const run = simulate([{at: 14, action: 'reset'}, {at, action: 'call_elevator'}]);
+    const call = run.trace.at(-1);
+    assert.equal(call.result, at < 20 ? 'Call queued. Elevator moves after reset.' : 'Elevator heads to the lobby now.');
+    assert.equal(run.wait, Math.max(20, at) + 9 - incidents.outage.requestedAt);
+  }
 });

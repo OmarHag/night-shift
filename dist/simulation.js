@@ -53,7 +53,9 @@ export function simulate(commands, incident = incidents.outage) {
       case 'call_elevator':
         if (calledAt !== null) throw new Error('Elevator call already queued');
         calledAt = at;
-        result = 'Call queued. Elevator moves after reset.';
+        result = state.elevator === 'operational'
+          ? 'Elevator heads to the lobby now.'
+          : 'Call queued. Elevator moves after reset.';
         break;
       default:
         throw new Error('Unknown dispatch action');
